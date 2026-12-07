@@ -23,7 +23,8 @@ patient details. Spec: the "אפיון מודול צ'אט בוט AI" doc.
   (cached between questions) plus three tools: `lookup_price` (search the price rows),
   `calculate` (totals and VAT, computed in code) and `search_documents`. Documents over 30,000
   characters are not sent whole: they are split into sections (`chatbot.document_chunks`) and
-  the bot searches them. Each answer lists its source documents.
+  the bot searches them. Each answer has a small source box beside it (documents,
+  section and page); the answer text itself does not name its sources.
 - **Answer style:** admins write free-text instructions on tone, length and format at
   `/admin/style` (`chatbot.settings`). They are added to the prompt after the fixed rules, which
   always win (patient/medical refusal, price format, sources, answering only from the material).

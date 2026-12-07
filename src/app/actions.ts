@@ -13,7 +13,8 @@ import { describeError } from "@/lib/errors";
 const MAX_QUESTION = 2000;
 const HISTORY_MESSAGES = 12;
 
-export type Source = { id: string; title: string; updatedAt: string };
+/** A document the answer relied on; `where` is the section/page, when the model gave one. */
+export type Source = { id: string; title: string; updatedAt: string; where?: string };
 export type ChatReply =
   | { ok: true; conversationId: string; message: { id: string; content: string; sources: Source[]; noAnswer: boolean } }
   | { ok: false; error: "blocked"; reasons: PrivacyReason[] }
@@ -83,7 +84,11 @@ export async function sendMessage(conversationId: string | null, question: strin
     const { text: raw, usage } = await answer(history);
     const parsed = parseAnswer(raw);
     const docs = await documentsByIds(parsed.sourceIds);
-    const sources: Source[] = docs.map((d) => ({ id: d.id, title: d.title, updatedAt: d.updated_at.toISOString() }));
+    const where = new Map(parsed.sources.map((s) => [s.id, s.where]));
+    const sources: Source[] = docs.map((d) => {
+      const at = where.get(d.id);
+      return { id: d.id, title: d.title, updatedAt: d.updated_at.toISOString(), ...(at ? { where: at } : {}) };
+    });
     // The question is stored together with its answer, so a failed attempt leaves no
     // half-finished turn in the history.
     const saved = await sql.begin(async (tx) => {
