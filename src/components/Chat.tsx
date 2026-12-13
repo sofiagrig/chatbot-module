@@ -5,6 +5,7 @@ import { recordBlocked, sendMessage, setFeedback, type Source } from "@/app/acti
 import { t, tDynamic } from "@/i18n";
 import { detectIdentifiers, type PrivacyReason } from "@/lib/privacy";
 import { Markdown } from "./Markdown";
+import { SourceBox } from "./SourceBox";
 
 type Message =
   | { key: string; role: "user"; content: string }
@@ -19,9 +20,6 @@ type Message =
     };
 
 type Notice = { kind: "blocked"; reasons: PrivacyReason[] } | { kind: "error"; text: string } | null;
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "numeric" });
 
 export function Chat() {
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -108,34 +106,27 @@ export function Chat() {
               {m.content}
             </div>
           ) : (
-            <article key={m.key} className="flex max-w-[95%] flex-col gap-3 self-end rounded-2xl border border-line bg-surface px-4 py-3">
-              <Markdown text={m.content} />
-              {m.noAnswer && <p className="text-sm text-muted">{t("chat.noAnswer")}</p>}
-              {m.sources.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-                  <span>{t("chat.sources")}</span>
-                  {m.sources.map((s) => (
-                    <span key={s.id} className="rounded-md bg-line-soft px-2 py-0.5">
-                      {s.title} · {t("chat.updated", { date: formatDate(s.updatedAt) })}
-                    </span>
-                  ))}
+            <div key={m.key} className="flex max-w-[95%] items-start gap-2 self-end">
+              <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+                <Markdown text={m.content} />
+                {m.noAnswer && <p className="text-sm text-muted">{t("chat.noAnswer")}</p>}
+                <div className="flex items-center gap-2 text-sm">
+                  {m.feedback ? (
+                    <span className="text-muted">{t("chat.thanks")}</span>
+                  ) : (
+                    <>
+                      <button type="button" onClick={() => rate(m.id, 1)} className="rounded-md border border-line px-3 py-1 hover:border-ok">
+                        {t("chat.helpful")}
+                      </button>
+                      <button type="button" onClick={() => rate(m.id, -1)} className="rounded-md border border-line px-3 py-1 hover:border-danger">
+                        {t("chat.notHelpful")}
+                      </button>
+                    </>
+                  )}
                 </div>
-              )}
-              <div className="flex items-center gap-2 text-sm">
-                {m.feedback ? (
-                  <span className="text-muted">{t("chat.thanks")}</span>
-                ) : (
-                  <>
-                    <button type="button" onClick={() => rate(m.id, 1)} className="rounded-md border border-line px-3 py-1 hover:border-ok">
-                      {t("chat.helpful")}
-                    </button>
-                    <button type="button" onClick={() => rate(m.id, -1)} className="rounded-md border border-line px-3 py-1 hover:border-danger">
-                      {t("chat.notHelpful")}
-                    </button>
-                  </>
-                )}
-              </div>
-            </article>
+              </article>
+              {m.sources.length > 0 && <SourceBox sources={m.sources} />}
+            </div>
           ),
         )}
 

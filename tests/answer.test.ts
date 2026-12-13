@@ -24,3 +24,13 @@ test("reads no_answer, repeatedly (no regex state between calls)", () => {
 test("ignores text that is not an id", () => {
   assert.deepEqual(parseAnswer("[[sources: נוהל משרד הבטחון]]").sourceIds, []);
 });
+
+test("reads where in the document each source was used", () => {
+  const r = parseAnswer(`כתר מכוסה פעם אחת לשן.\n\n[[sources: ${id1} (סעיף 4.2, עמ' 37), ${id2}, ${id1} (נספח ב', עמ' 57)]]`);
+  assert.equal(r.content, "כתר מכוסה פעם אחת לשן.");
+  assert.deepEqual(r.sources, [
+    { id: id1, where: "סעיף 4.2, עמ' 37; נספח ב', עמ' 57" },
+    { id: id2 },
+  ]);
+  assert.deepEqual(r.sourceIds, [id1, id2]);
+});
